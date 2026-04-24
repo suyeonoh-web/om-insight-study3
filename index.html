@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>스티비 & 패들렛 활용법</title>
+  <style>
+    :root {
+      --red: #EC5F59;
+      --red-dark: #d94f49;
+      --red-light: rgba(236, 95, 89, 0.10);
+      --dark: #202124;
+      --white: #FFFFFF;
+      --bg: #EBEBEB;
+      --shadow-sm: 0 2px 8px rgba(32,33,36,0.08);
+      --shadow-md: 0 4px 20px rgba(32,33,36,0.12);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .deck { width: 100%; height: 100vh; position: relative; }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 56px 80px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .slide.active { display: flex; opacity: 1; }
+
+    .slide-cover   { background: var(--white); text-align: center; }
+    .slide-section { background: var(--red); text-align: center; color: var(--white); }
+    .slide-content { background: var(--white); align-items: flex-start; justify-content: flex-start; padding-top: 48px; }
+    .slide-compare { background: var(--white); align-items: flex-start; justify-content: flex-start; padding-top: 48px; }
+    .slide-steps   { background: var(--white); align-items: flex-start; justify-content: flex-start; padding-top: 48px; }
+    .slide-end     { background: var(--white); text-align: center; }
+
+    .label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 10px;
+    }
+    .slide-section .label { color: rgba(255,255,255,0.65); }
+
+    h1 { font-size: clamp(38px, 5vw, 66px); font-weight: 800; line-height: 1.15; letter-spacing: -1.5px; }
+    h2 { font-size: clamp(24px, 3vw, 40px); font-weight: 700; line-height: 1.2; margin-bottom: 6px; letter-spacing: -0.5px; }
+    h3 { font-size: 18px; font-weight: 700; color: var(--red); margin-bottom: 8px; }
+    p  { font-size: 15px; line-height: 1.75; color: rgba(32,33,36,0.72); }
+
+    .sub { font-size: clamp(15px, 1.8vw, 20px); color: rgba(32,33,36,0.5); margin-top: 14px; line-height: 1.6; }
+    .hl  { color: var(--red); }
+
+    .tag {
+      display: inline-block;
+      background: var(--red-light);
+      border: 1px solid rgba(236,95,89,0.35);
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .divider { width: 40px; height: 3px; background: var(--red); border-radius: 2px; margin: 12px 0 20px; }
+
+    .badge-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; }
+    .badge {
+      background: var(--white);
+      border: 1.5px solid rgba(236,95,89,0.3);
+      color: var(--red);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 22px;
+      border-radius: 30px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s;
+    }
+    .badge:hover { background: var(--red); color: white; border-color: var(--red); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(236,95,89,0.35); }
+
+    .card-row { display: flex; gap: 20px; width: 100%; margin-top: 4px; flex: 1; align-items: stretch; }
+    .card {
+      flex: 1;
+      background: var(--white);
+      border-radius: 18px;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(32,33,36,0.07);
+      border-top: 4px solid var(--red);
+    }
+    .card h3   { font-size: 17px; margin-bottom: 8px; }
+    .card p    { font-size: 14px; }
+    .card .emoji { font-size: 34px; margin-bottom: 14px; }
+
+    .tool-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .tool-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: var(--red);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(236,95,89,0.3);
+    }
+    .tool-name { font-size: 22px; font-weight: 800; color: var(--dark); }
+    .tool-desc {
+      font-size: 14px; line-height: 1.65;
+      color: rgba(32,33,36,0.68);
+      background: rgba(236,95,89,0.06);
+      border-left: 3px solid var(--red);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    ul.styled { list-style: none; margin-top: 14px; }
+    ul.styled li { font-size: 14px; color: rgba(32,33,36,0.75); padding: 8px 0 8px 22px; position: relative; border-bottom: 1px solid rgba(32,33,36,0.07); line-height: 1.6; }
+    ul.styled li:last-child { border-bottom: none; }
+    ul.styled li::before { content: '→'; position: absolute; left: 0; color: var(--red); font-weight: 700; }
+
+    .compare-row { display: grid; grid-template-columns: 1fr 48px 1fr; gap: 16px; align-items: center; width: 100%; margin-top: 16px; }
+    .compare-box { background: var(--white); border-radius: 16px; padding: 24px 28px; box-shadow: var(--shadow-sm); border: 1px solid rgba(32,33,36,0.07); }
+    .compare-box.bad  { border-top: 4px solid #bbb; }
+    .compare-box.good { border-top: 4px solid var(--red); }
+    .compare-box p { font-size: 14px; line-height: 1.8; color: rgba(32,33,36,0.75); }
+    .vs { width: 48px; height: 48px; border-radius: 50%; background: var(--red); color: white; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 3px 10px rgba(236,95,89,0.35); }
+
+    .step-row { display: flex; gap: 16px; width: 100%; flex: 1; }
+    .step { flex: 1; background: var(--white); border-radius: 18px; padding: 28px 24px; display: flex; flex-direction: column; box-shadow: var(--shadow-sm); border: 1px solid rgba(32,33,36,0.07); border-top: 4px solid var(--red); }
+    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: white; font-size: 13px; font-weight: 800; margin-bottom: 14px; flex-shrink: 0; }
+    .step h3 { font-size: 17px; color: var(--dark); margin-bottom: 8px; }
+    .step p  { font-size: 13px; line-height: 1.7; color: rgba(32,33,36,0.65); }
+    .step-btns { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 18px; }
+
+    .btn {
+      display: block; text-align: center;
+      background: var(--red); color: white;
+      font-size: 13px; font-weight: 700;
+      padding: 11px 16px; border-radius: 10px;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: background 0.18s, transform 0.15s;
+      line-height: 1.4; font-family: inherit;
+    }
+    .btn:hover { background: var(--red-dark); transform: translateY(-1px); }
+    .btn-outline { background: transparent; border: 1.5px solid var(--red); color: var(--red); }
+    .btn-outline:hover { background: var(--red-light); transform: translateY(-1px); }
+
+    /* Study Flow — column-based so bar and card always align */
+    .flow-wrap { display: flex; gap: 16px; width: 100%; flex: 1; margin-top: 4px; }
+    .flow-col { display: flex; flex-direction: column; gap: 8px; }
+    .flow-col-intro { flex: 1; }
+    .flow-col-tool  { flex: 2; }
+    .flow-seg {
+      height: 32px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; gap: 5px; white-space: nowrap;
+    }
+    .flow-seg-intro { background: rgba(32,33,36,0.12); color: rgba(32,33,36,0.6); }
+    .flow-seg-tool  { background: var(--red); color: white; }
+    .flow-card { background: var(--white); border-radius: 16px; padding: 24px 22px; box-shadow: var(--shadow-sm); border: 1px solid rgba(32,33,36,0.07); display: flex; flex-direction: column; gap: 12px; flex: 1; }
+    .flow-card-intro { border-top: 4px solid rgba(32,33,36,0.18); }
+    .flow-card-tool  { border-top: 4px solid var(--red); }
+    .flow-card-head { display: flex; align-items: center; gap: 10px; }
+    .flow-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .flow-icon-intro { background: rgba(32,33,36,0.08); }
+    .flow-icon-tool  { background: var(--red); }
+    .flow-card-title { font-size: 16px; font-weight: 800; color: var(--dark); }
+    .flow-card-time-intro { font-size: 11px; font-weight: 700; margin-top: 1px; color: rgba(32,33,36,0.4); }
+    .flow-card-time-tool  { font-size: 11px; font-weight: 700; margin-top: 1px; color: var(--red); }
+    .flow-steps { display: flex; flex-direction: column; gap: 6px; }
+    .flow-step { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: rgba(32,33,36,0.75); padding: 7px 12px; background: rgba(32,33,36,0.035); border-radius: 8px; line-height: 1.4; }
+    .flow-num { width: 18px; height: 18px; border-radius: 50%; font-size: 9px; font-weight: 800; color: white; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .flow-num-red  { background: var(--red); }
+    .flow-num-dark { background: var(--dark); }
+
+    #slide-counter { position: fixed; bottom: 28px; right: 40px; font-size: 12px; color: rgba(32,33,36,0.28); z-index: 100; }
+    nav { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 100; }
+    nav button { background: rgba(32,33,36,0.06); border: 1px solid rgba(32,33,36,0.12); color: var(--dark); font-size: 13px; padding: 9px 22px; border-radius: 30px; cursor: pointer; transition: all 0.18s; font-family: inherit; }
+    nav button:hover { background: var(--red); border-color: var(--red); color: white; }
+
+    .dots { position: fixed; top: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 100; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(32,33,36,0.18); cursor: pointer; transition: background 0.2s, transform 0.2s; }
+    .dot.active { background: var(--red); transform: scale(1.5); }
+
+    .iframe-wrap { width: 100%; flex: 1; border-radius: 14px; overflow: hidden; border: 1px solid rgba(32,33,36,0.1); margin-top: 16px; background: #f5f5f5; box-shadow: var(--shadow-md); }
+    .iframe-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
+    details[open] summary span { }
+    details[open] summary span::before { content: '▼ '; }
+    details:not([open]) summary span::before { content: '▶ '; }
+
+    .foot-note { margin-top: 10px; font-size: 13px; color: rgba(32,33,36,0.4); flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- 0. COVER -->
+  <div class="slide slide-cover active">
+    <div class="label">OM Insight Study #3</div>
+    <h1>스티비 &amp; 패들렛<br/><span class="hl">이렇게 활용해요</span></h1>
+    <p class="sub">수강생 운영, 더 스마트하게<br/>두 가지 툴로 완성하는 업무 효율화</p>
+    <div class="badge-row" style="justify-content:center;">
+      <button class="badge" onclick="goTo(4)">✉️ 스티비</button>
+      <button class="badge" onclick="goTo(8)">📌 패들렛</button>
+    </div>
+  </div>
+
+  <!-- 1. 스터디 순서 -->
+  <div class="slide slide-content" style="display:none;">
+    <div class="label">Study Flow</div>
+    <h2>오늘의 스터디는 이렇게 진행돼요!</h2>
+    <div class="divider"></div>
+    <div class="flow-wrap">
+
+      <div class="flow-col flow-col-intro">
+        <div class="flow-seg flow-seg-intro">서론 · 10분</div>
+        <div class="flow-card flow-card-intro">
+          <div class="flow-card-head">
+            <div class="flow-icon flow-icon-intro">💬</div>
+            <div>
+              <div class="flow-card-title">서론</div>
+              <div class="flow-card-time-intro">⏱ 약 10분</div>
+            </div>
+          </div>
+          <div class="flow-steps">
+            <div class="flow-step">스티비 &amp; 패들렛 소개</div>
+            <div class="flow-step">왜 써야 할까?</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-col flow-col-tool">
+        <div class="flow-seg flow-seg-tool">✉️ 스티비 · 25분</div>
+        <div class="flow-card flow-card-tool">
+          <div class="flow-card-head">
+            <div class="flow-icon flow-icon-tool">✉️</div>
+            <div>
+              <div class="flow-card-title">스티비</div>
+              <div class="flow-card-time-tool">⏱ 약 25분</div>
+            </div>
+          </div>
+          <div class="flow-steps">
+            <div class="flow-step"><span class="flow-num flow-num-red">1</span>기본 개념 알아보기</div>
+            <div class="flow-step"><span class="flow-num flow-num-red">2</span>활용 사례 살펴보기</div>
+            <div class="flow-step"><span class="flow-num flow-num-dark">3</span>직접 실습 (10분)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-col flow-col-tool">
+        <div class="flow-seg flow-seg-tool">📌 패들렛 · 25분</div>
+        <div class="flow-card flow-card-tool">
+          <div class="flow-card-head">
+            <div class="flow-icon flow-icon-tool">📌</div>
+            <div>
+              <div class="flow-card-title">패들렛</div>
+              <div class="flow-card-time-tool">⏱ 약 25분</div>
+            </div>
+          </div>
+          <div class="flow-steps">
+            <div class="flow-step"><span class="flow-num flow-num-red">1</span>기본 개념 알아보기</div>
+            <div class="flow-step"><span class="flow-num flow-num-red">2</span>활용 사례 살펴보기</div>
+            <div class="flow-step"><span class="flow-num flow-num-dark">3</span>직접 실습 (10분)</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 2. SECTION 서론 -->
+  <div class="slide slide-section" style="display:none;">
+    <div class="label">Part 01</div>
+    <h1>왜 이 툴들이<br/>필요할까요?</h1>
+    <p class="sub" style="color:rgba(255,255,255,0.7);">반복 업무는 줄이고, 수강생 경험은 높이는 방법</p>
+  </div>
+
+  <!-- 3. 툴 소개 -->
+  <div class="slide slide-content" style="display:none;">
+    <div class="label">Tool Overview</div>
+    <h2>오늘 다룰 두 가지 툴</h2>
+    <div class="divider"></div>
+    <div class="card-row">
+      <div class="card">
+        <div class="tag">Email</div>
+        <div class="tool-header">
+          <div class="tool-icon">✉️</div>
+          <span class="tool-name">스티비</span>
+        </div>
+        <p class="tool-desc">수강생 안내 메일을 일관된 형식으로 빠르게 발송할 수 있습니다.</p>
+        <ul class="styled">
+          <li>이메일 템플릿 적용</li>
+          <li>수신자 그룹 관리</li>
+          <li>발송 통계 확인</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="tag">Collaboration Board</div>
+        <div class="tool-header">
+          <div class="tool-icon">📌</div>
+          <span class="tool-name">패들렛</span>
+        </div>
+        <p class="tool-desc">강사·수강생·운영자가 자료와 결과물을 함께 관리하는 온라인 보드입니다.</p>
+        <ul class="styled">
+          <li>링크 하나로 모두와 공유</li>
+          <li>다양한 미디어 업로드</li>
+          <li>보드 형태 커스터마이징</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. SECTION 스티비 -->
+  <div class="slide slide-section" style="display:none;">
+    <div class="label">Part 02</div>
+    <h1>✉️ 스티비</h1>
+    <p class="sub" style="color:rgba(255,255,255,0.7);">수강생 안내 메일, 이렇게 달라집니다</p>
+  </div>
+
+  <!-- 5. 형식 통일화 -->
+  <div class="slide slide-compare" style="display:none; overflow-y:auto;">
+    <div class="tag">스티비 · 장점 1</div>
+    <h2>메일 형식 <span class="hl">표준화</span></h2>
+    <div class="divider"></div>
+    <div class="compare-row" style="align-items:flex-start; flex:1;">
+      <div class="compare-box bad" style="display:flex; flex-direction:column; gap:14px; height:auto;">
+        <div style="font-size:18px; font-weight:800; color:#888;">❌ 일반 메일</div>
+        <p>• 담당자마다 서식이 달라요<br/>• 폰트·간격이 제각각이에요<br/>• 브랜드 느낌이 없어요<br/>• 중요 정보가 본문에 묻혀요</p>
+        <img src="mail-normal.png" style="width:100%; border-radius:10px; border:1px solid rgba(0,0,0,0.07);" alt="일반 메일 예시" />
+      </div>
+      <div class="vs">VS</div>
+      <div class="compare-box good" style="display:flex; flex-direction:column; gap:14px; height:auto;">
+        <div style="font-size:18px; font-weight:800; color:var(--red);">✅ 스티비 메일</div>
+        <p>• 일관된 레이아웃으로 통일돼요<br/>• 브랜드 색상·로고가 자동 적용돼요<br/>• 섹션별로 내용이 명확하게 구분돼요<br/>• 수강생이 핵심 정보를 한눈에 파악할 수 있어요</p>
+        <img src="mail-stibee-1.png" style="width:100%; border-radius:10px; border:1px solid rgba(0,0,0,0.07);" alt="스티비 메일 예시" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 반복 발송 효율화 -->
+  <div class="slide slide-content" style="display:none;">
+    <div class="tag">스티비 · 장점 2</div>
+    <h2>반복 메일 발송 <span class="hl">효율화</span></h2>
+    <div class="divider"></div>
+    <div class="card-row">
+      <div class="card">
+        <div class="emoji">👥</div>
+        <h3>멤버 그룹 관리</h3>
+        <p>기수별·과정별로 수신자를 그룹화하면<br/>필요한 멤버에게만 정확하게 발송할 수 있어요.</p>
+      </div>
+      <div class="card">
+        <div class="emoji">🔁</div>
+        <h3>템플릿 재사용</h3>
+        <p>지난 메일을 불러와 일부만 수정하면<br/>같은 형식의 메일을 훨씬 빠르게 완성할 수 있어요.</p>
+      </div>
+      <div class="card">
+        <div class="emoji">✏️</div>
+        <h3>메일 개인화</h3>
+        <p>수강생 이름·소속을 변수로 설정하면<br/>한 번에 보내도 개인 맞춤 메일처럼 전달돼요.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. 스티비 Steps -->
+  <div class="slide slide-steps" style="display:none;">
+    <div class="label">스티비 · 활용법</div>
+    <h2><span class="hl">3단계</span>로 배워봐요</h2>
+    <div class="divider"></div>
+    <div class="step-row">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>기본 기능 익히기</h3>
+        <p>계정 생성 → 주소록 등록<br/>→ 템플릿 선택 → 발송</p>
+        <div class="step-btns">
+          <a class="btn" href="https://stibee.com" target="_blank">스티비 바로가기 →</a>
+          <a class="btn btn-outline" href="https://www.notion.so/OM-Insight-Study-3-3289cf6e47a880128032c414d40a47fc?source=copy_link" target="_blank">노션에서 알아보기</a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>활용 예시 살펴보기</h3>
+        <p>실제 발송한 수강생 안내 메일<br/>예시 화면 함께 보기</p>
+        <div class="step-btns">
+          <a class="btn" href="stibee-example.html" target="_blank">예시 1 — 유한킴벌리 →</a>
+          <a class="btn btn-outline" href="stibee-example-2.html" target="_blank">예시 2 — KB국민은행 →</a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>직접 실습해보기 <span style="font-size:13px; font-weight:600; color:rgba(32,33,36,0.45);">(10분)</span></h3>
+        <p>수강생 안내 메일을<br/>직접 만들고 발송 테스트해보기</p>
+        <div class="step-btns">
+          <a class="btn" href="https://mail.google.com/mail/u/0/?tab=rm&ogbl#label/%EC%88%98%EC%97%B0+%EB%A9%94%EC%9D%BC" target="_blank">실습 결과 확인하기 →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. SECTION 패들렛 -->
+  <div class="slide slide-section" style="display:none;">
+    <div class="label">Part 03</div>
+    <h1>📌 패들렛</h1>
+    <p class="sub" style="color:rgba(255,255,255,0.7);">수강생의 모든 결과물이 모이는 공간</p>
+  </div>
+
+  <!-- 11. 패들렛 아카이빙 -->
+  <div class="slide slide-compare" style="display:none;">
+    <div class="tag">패들렛 · 장점 1</div>
+    <h2>수강생 결과물 <span class="hl">아카이빙</span></h2>
+    <div class="divider"></div>
+    <div class="compare-row">
+      <div class="compare-box bad" style="display:flex; flex-direction:column; gap:14px;">
+        <div style="font-size:18px; font-weight:800; color:#888;">❌ 구글 드라이브</div>
+        <p>• 폴더 구조 파악이 어려움<br/>• 수강생 업로드 진입 장벽이 높음<br/>• 분류할수록 뎁스로 인한 불편함<br/>• 한눈에 보기 힘든 파일 구조</p>
+        <a class="btn btn-outline" href="https://drive.google.com/drive/folders/15UUvemC9HqT7ydoVHhKGQlzqjpcDVLWs?usp=drive_link" target="_blank" style="margin-top:auto;">구글 드라이브 보기 →</a>
+      </div>
+      <div class="vs">VS</div>
+      <div class="compare-box good" style="display:flex; flex-direction:column; gap:14px;">
+        <div style="font-size:18px; font-weight:800; color:var(--red);">✅ 패들렛</div>
+        <p>• 카드 형태로 한눈에<br/>• 로그인 없이 바로 업로드 가능<br/>• 수강생이 직접 올리기 편함<br/>• 이미지·영상·텍스트 등 다양한 형식의 산출물을 하나의 공간에서 관리</p>
+        <a class="btn" href="https://padlet.com/fc2team/cj-enm-the-ai-academy-creator-rna8jr4qlcn2t228" target="_blank" style="margin-top:auto;">패들렛 보기 →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. 패들렛 수강 운영 공간 -->
+  <div class="slide slide-content" style="display:none;">
+    <div class="tag">패들렛 · 장점 2</div>
+    <h2>강사·수강생·운영자가 함께 쓰는 <span class="hl">운영 보드</span></h2>
+    <div class="divider"></div>
+    <div class="card-row">
+      <div class="card">
+        <div class="emoji">📄</div>
+        <h3>교안 & 자료 배포</h3>
+        <p>매 회차 강의 자료를 패들렛 하나에 차곡차곡 쌓아두면<br/>수강생이 강의 중·후 언제든 다시 찾아볼 수 있어요.</p>
+      </div>
+      <div class="card">
+        <div class="emoji">📢</div>
+        <h3>공지 & 안내 일원화</h3>
+        <p>일정, 규칙, 자주 묻는 내용을 고정 카드로 정리해두면<br/>단톡 공지 없이도 링크 하나로 깔끔하게 해결돼요.</p>
+      </div>
+      <div class="card">
+        <div class="emoji">⚡</div>
+        <h3>현장에서도 즉시 공유</h3>
+        <p>강사가 수업 중 실습 자료나 참고 링크를 바로 공유하고<br/>수강생 반응도 실시간으로 확인할 수 있어요.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13. 패들렛 장점 3 — 기획 & 운영 개선 -->
+  <div class="slide slide-content" style="display:none;">
+    <div class="tag">패들렛 · 장점 3</div>
+    <h2>운영은 물론, <span class="hl">기획까지 달라져요</span></h2>
+    <div class="divider"></div>
+    <div class="card-row">
+      <div class="card">
+        <div class="emoji">🗂️</div>
+        <h3>기획 단계 활용</h3>
+        <p>과정별 산출물을 패들렛에서 빠르게 찾아볼 수 있어<br/>고객사 제안 시 설득용 자료로 바로 활용할 수 있어요.</p>
+      </div>
+      <div class="card">
+        <div class="emoji">🔄</div>
+        <h3>운영 데이터 축적</h3>
+        <p>자주 발생하는 질문을 기반으로 다음 기수 운영을 개선하면<br/>반복 문의는 줄고 운영 품질은 회차마다 높아져요.</p>
+      </div>
+      <div class="card">
+        <div class="emoji">🤝</div>
+        <h3>고객사도 쉽게 관리할 수 있어요</h3>
+        <p>강의 자료와 수강생 결과물을 보드 하나에 정리해두면<br/>고객사도 언제든 들어와 쉽게 확인하고 관리할 수 있어요.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 14. 패들렛 Steps -->
+  <div class="slide slide-steps" style="display:none;">
+    <div class="label">패들렛 · 활용법</div>
+    <h2><span class="hl">3단계</span>로 배워봐요</h2>
+    <div class="divider"></div>
+    <div class="step-row">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>기본 기능 익히기</h3>
+        <p>계정 생성 → 새 패들렛 만들기<br/>→ 레이아웃 선택 → 카드 추가</p>
+        <div class="step-btns">
+          <a class="btn" href="https://padlet.com/dashboard/team/fc2team?mobile_page=Collection&filter=all" target="_blank">패들렛 바로가기 →</a>
+          <a class="btn btn-outline" href="https://www.notion.so/OM-Insight-Study-3-3289cf6e47a880128032c414d40a47fc?pvs=97#34a9cf6e47a880e0979fd0ded165d287" target="_blank">노션에서 알아보기</a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>활용 예시 살펴보기</h3>
+        <p>실제 운영 중인 패들렛<br/>사례 화면 함께 보기</p>
+        <div class="step-btns">
+          <a class="btn" href="https://padlet.com/fc2team/cj-enm-the-ai-academy-creator-rna8jr4qlcn2t228" target="_blank">예시 1 — CJ ENM →</a>
+          <a class="btn btn-outline" href="https://padlet.com/fc2team/_sida-tech-academy-snxyds837i1rcv9e" target="_blank">예시 2 — 유한킴벌리 →</a>
+          <a class="btn btn-outline" href="https://padlet.com/fc2team/kt-gen-ai-03-10-11-_-cbik45mqdornv4f" target="_blank">예시 3 — KT →</a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>직접 실습해보기 <span style="font-size:13px; font-weight:600; color:rgba(32,33,36,0.45);">(10분)</span></h3>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:11px; font-weight:700; letter-spacing:1px; color:var(--red); text-transform:uppercase; margin-bottom:6px;">실습 주제</div>
+          <div style="font-size:13px; font-weight:700; color:var(--dark); background:var(--red-light); border-radius:8px; padding:8px 12px; line-height:1.5;">내가 담당한 교육과정을<br/>패들렛으로 정리해보기</div>
+        </div>
+        <div>
+          <div style="font-size:11px; font-weight:700; letter-spacing:1px; color:rgba(32,33,36,0.45); text-transform:uppercase; margin-bottom:6px;">필수 기능</div>
+          <div style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:rgba(32,33,36,0.7); font-weight:600;">
+            <div>☑ 레이아웃 선택 (Grid / Stream / Wall)</div>
+            <div>☑ 카드 2개 이상 추가 (텍스트·파일·링크)</div>
+            <div>☑ 섹션 또는 열로 내용 분류</div>
+            <div>☑ 팀원에게 링크 공유</div>
+          </div>
+        </div>
+        <div class="step-btns" style="padding-top:14px;">
+          <a class="btn" href="https://padlet.com/fc2team/om-insight-study-3-emvhbjos78y10r9q" target="_blank">실습 패들렛 열기 →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13. 패들렛 유의사항 -->
+  <div class="slide slide-content" style="display:none;">
+    <div class="label">패들렛 · 유의사항</div>
+    <h2>공유 전 <span class="hl">꼭 확인하세요!</span></h2>
+    <div class="divider"></div>
+    <div class="card-row" style="align-items:stretch;">
+
+      <div class="card" style="gap:16px;">
+        <div class="tool-header" style="margin-bottom:0;">
+          <div class="tool-icon">🔒</div>
+          <div>
+            <div class="tool-name" style="font-size:17px;">권한 설정</div>
+            <div style="font-size:12px; color:rgba(32,33,36,0.45); margin-top:2px;">링크 공유 전 필수 체크</div>
+          </div>
+        </div>
+        <ul class="styled" style="margin-top:0;">
+          <li><strong>링크가 있는 방문자</strong> → <span class="hl" style="font-weight:700;">작성자</span>로 설정</li>
+          <li><strong>공동 작업자</strong>에 강사님 추가</li>
+          <li><strong>방문자가 로그인해야 함</strong> → <span class="hl" style="font-weight:700;">반드시 끄기</span></li>
+        </ul>
+        <div class="tool-desc">로그인 설정을 끄지 않으면 수강생이 접근하지 못할 수 있어요. 공유 전 꼭 확인해주세요.</div>
+        <details>
+          <summary style="font-size:13px; font-weight:700; color:var(--red); cursor:pointer; padding:8px 0; list-style:none; display:flex; align-items:center; gap:6px;">
+            <span>예시 화면 보기</span>
+          </summary>
+          <div style="border-radius:8px; overflow-y:auto; overflow-x:hidden; border:1px solid rgba(32,33,36,0.1); margin-top:8px; max-height:200px;">
+            <img src="padlet-permission.png" style="width:70%; display:block; margin:0 auto;" alt="패들렛 권한 설정" />
+          </div>
+        </details>
+      </div>
+
+      <div class="card" style="gap:16px;">
+        <div class="tool-header" style="margin-bottom:0;">
+          <div class="tool-icon">🔗</div>
+          <div>
+            <div class="tool-name" style="font-size:17px;">맞춤형 링크</div>
+            <div style="font-size:12px; color:rgba(32,33,36,0.45); margin-top:2px;">고객사별 URL 커스터마이징</div>
+          </div>
+        </div>
+        <ul class="styled" style="margin-top:0;">
+          <li><strong>설정 → 게시물 → URL</strong>에서 변경 가능</li>
+          <li>고객사명·과정명을 넣어 <span class="hl" style="font-weight:700;">직관적인 링크</span>로 설정</li>
+          <li style="visibility:hidden; pointer-events:none;">placeholder</li>
+        </ul>
+        <div class="tool-desc">고객사에 맞게 URL을 설정한 뒤 담당자님께 공유하면 훨씬 전문적인 인상을 줄 수 있어요.</div>
+        <details>
+          <summary style="font-size:13px; font-weight:700; color:var(--red); cursor:pointer; padding:8px 0; list-style:none; display:flex; align-items:center; gap:6px;">
+            <span>예시 화면 보기</span>
+          </summary>
+          <div style="border-radius:8px; overflow:hidden; border:1px solid rgba(32,33,36,0.1); margin-top:8px;">
+            <img src="padlet-url-setting.png" style="width:75%; display:block; margin:0 auto;" alt="패들렛 URL 설정" />
+          </div>
+        </details>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 14. CJ ENM 패들렛 인사이트 -->
+  <div class="slide slide-content" style="display:none;">
+    <div class="label">패들렛 · 운영 인사이트</div>
+    <h2>CJ ENM 프로젝트에서 얻은 <span class="hl">패들렛 인사이트</span></h2>
+    <div class="divider"></div>
+    <div class="card-row" style="justify-content:center;">
+      <div class="card" style="max-width:560px; flex:none; width:100%; gap:16px; padding:40px 48px;">
+        <div class="emoji" style="text-align:center;">💡</div>
+        <div style="text-align:center;">
+          <div style="font-size:20px; font-weight:800; color:var(--dark); line-height:1.4;">실제 운영에서 발견한 것들</div>
+        </div>
+        <p style="text-align:center;">CJ ENM AI Academy 과정을 패들렛으로 운영하며 쌓인 실전 인사이트.<br/>기획·운영·피드백 전 단계에서 배운 것들을 정리했습니다.</p>
+        <div style="text-align:center; margin-top:8px;">
+          <a class="btn" href="https://www.notion.so/CJ-ENM_-2ed9cf6e47a880169ef6e9afe1b41606?source=copy_link" target="_blank" style="display:inline-block; padding:14px 36px; font-size:15px;">노션에서 인사이트 보기 →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 20. WRAP-UP -->
+  <div class="slide slide-end" style="display:none;">
+    <div class="label">Wrap-up</div>
+    <h1>두 가지 툴로<br/><span class="hl">운영 흐름을 개선합니다</span></h1>
+    <div class="divider" style="margin: 24px auto;"></div>
+    <div class="card-row" style="max-width:680px;">
+      <div class="card" style="text-align:left;">
+        <div class="emoji">✉️</div>
+        <h3>스티비</h3>
+        <p>반복 메일 작성 시간을 줄이고<br/>안내 품질을 표준화</p>
+      </div>
+      <div class="card" style="text-align:left;">
+        <div class="emoji">📌</div>
+        <h3>패들렛</h3>
+        <p>결과물 아카이빙 + 운영 보드로<br/>수강생 경험 품질을 높여요</p>
+      </div>
+    </div>
+    <p style="margin-top:36px; color:rgba(32,33,36,0.38); font-size:14px;">Q&amp;A — 궁금한 점은 편하게 물어보세요 🙌</p>
+  </div>
+
+</div>
+
+<div class="dots" id="dots"></div>
+<nav>
+  <button onclick="move(-1)">← 이전</button>
+  <button onclick="move(1)">다음 →</button>
+</nav>
+<div id="slide-counter"></div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('dots');
+  const counter = document.getElementById('slide-counter');
+  let cur = 0;
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsContainer.appendChild(d);
+  });
+
+  function goTo(n) {
+    slides[cur].style.display = 'none';
+    slides[cur].classList.remove('active');
+    cur = (n + slides.length) % slides.length;
+    slides[cur].style.display = 'flex';
+    slides[cur].classList.add('active');
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+    counter.textContent = (cur + 1) + ' / ' + slides.length;
+  }
+
+  function move(dir) { goTo(cur + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') move(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   move(-1);
+  });
+
+  counter.textContent = '1 / ' + slides.length;
+</script>
+</body>
+</html>
